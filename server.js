@@ -69,7 +69,7 @@ app.put('/api/:t/:id', auth, (req, res) => {
     if (!b.title || !b.date || !b.time || !b.place || !(+b.seats >= 1) || +b.fee < 0) return res.status(400).json({ erro: 'Evento inválido.' });
     if (new Date(b.date + 'T' + b.time) <= new Date()) return res.status(400).json({ erro: 'Cadastre apenas eventos futuros.' });
   }
-  const vals = cols.map((c) => (typeof b[c] === 'boolean' ? +b[c] : b[c] === undefined ? null : b[c]));
+  const vals = cols.map((c) => (typeof b[c] === 'boolean' ? +b[c] : b[c] === undefined ? (c === 'presente' ? 0 : null) : b[c]));
   db.prepare(`INSERT INTO ${t}(id,${cols.map((c) => `"${c}"`)}) VALUES (?${',?'.repeat(cols.length)}) ON CONFLICT(id) DO UPDATE SET ${cols.map((c) => `"${c}"=excluded."${c}"`)}`).run(id, ...vals);
   res.json({ ok: true });
 });
